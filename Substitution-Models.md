@@ -14,6 +14,8 @@ sections:
   url: dna-models
 - name: Protein models
   url: protein-models
+- name: Structural-alphabet models (3Di and TEA)
+  url: structural-alphabet-models-3di-and-tea
 - name: Codon models
   url: codon-models
 - name: Binary, morphological models
@@ -274,6 +276,62 @@ Users can also specify AA frequencies with, e.g.:
     +F{0.079066,0.055941,0.041977,0.053052,0.012937,0.040767,0.071586,0.057337,0.022355,0.062157,0.099081,0.064600,0.022951,0.042302,0.044040,0.061197,0.053287,0.012066,0.034155,0.069147}
 
 (Example corresponds to the AA frequencies of the LG matrix).
+
+
+Structural-alphabet models (3Di and TEA)
+----------------------------------------
+<div class="hline"></div>
+
+A *structural alphabet* encodes the 3D structure of a protein as a sequence of discrete letters, one per residue, describing the local geometry of that residue's neighbourhood. IQ-TREE supports two such 20-state alphabets:
+
+* **3Di** — Foldseek's structural alphabet (van Kempen et al., 2024), the characters produced by `foldseek structureto3didescriptor` and used for fast structure search.
+* **TEA** — a language-model structural alphabet (Pantolini et al., "Rewriting protein alphabets with language models").
+
+Both reuse the 20 amino-acid letters, so a 3Di or TEA alignment looks like a protein alignment. IQ-TREE tells them apart automatically (see [content classification](#content-classification) below); you can also set the type explicitly with `-st 3DI` or `-st TEA`.
+
+### 3Di models
+
+| Model | Explanation |
+|-----------|------------------------------------------------------------------------|
+| `FOLDSEEK`  | Default 3Di model, the substitution matrix distributed with FoldBeast. |
+| `GH3DI_AF`  | 3Di Q matrix of Garg and Hochberg (2025), estimated from AlphaFold structures. |
+| `GH3DI_LLM` | 3Di Q matrix of Garg and Hochberg (2025), estimated from language-model–predicted structures. |
+
+Example — infer a tree from a 3Di alignment with the default model and Gamma rate heterogeneity:
+
+    iqtree3 -s aln.3di.fasta -st 3DI -m FOLDSEEK+G
+
+Because the data type can be inferred from the model name, the following is equivalent (no `-st` needed):
+
+    iqtree3 -s aln.3di.fasta -m FOLDSEEK+G
+
+ModelFinder also works: `-st 3DI -m MFP` (or just `-m MFP` after auto-detection) selects among the 3Di models.
+
+### TEA model
+
+| Model | Explanation |
+|-----------|------------------------------------------------------------------------|
+| `TEA`  | The TEA structural-alphabet substitution model (Pantolini et al.). |
+
+    iqtree3 -s aln.tea.fasta -st TEA -m TEA+G
+    # or, with auto-detection of the data type from the model name:
+    iqtree3 -s aln.tea.fasta -m TEA+G
+
+### Rate heterogeneity and frequencies
+
+The 3Di and TEA models reuse the empirical-protein machinery, so the usual options apply: append a [rate model](#rate-heterogeneity-across-sites) such as `+G`, `+R4` or `+I`, and override the model frequencies with `+F`, `+FO` or `+FQ` exactly as for [amino-acid frequencies](#amino-acid-frequencies). The 20 states are listed in amino-acid order `ARNDCQEGHILKMFPSTWYV` (the same order used for protein models above), so a `+F{...}` vector follows that order.
+
+### Content classification
+
+When neither `-st` nor a structural model name is given, IQ-TREE classifies a protein-like alignment as **protein**, **3Di** or **TEA** from its content (dipeptide composition) and proceeds with the matching data type. Thus a bare
+
+    iqtree3 -s aln.fasta
+
+picks the right alphabet on its own. To only run the classifier — print the detected data type (`AA`, `3DI` or `TEA`) and exit without inference — use `--classify-protein`:
+
+    iqtree3 -s aln.fasta --classify-protein
+
+3Di and TEA alignments can also be simulated with [AliSim](AliSim) by supplying the corresponding model, e.g. `--alisim out -m FOLDSEEK+G` or `-m TEA+G`.
 
 
 Codon models

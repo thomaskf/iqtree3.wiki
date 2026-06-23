@@ -119,6 +119,13 @@ AliSim supports all common [empirical amino-acid models](Substitution-Models#pro
 
     iqtree3 --alisim alignment_aa -m "LG" -t tree.nwk
 
+### Structural-alphabet models (3Di and TEA)
+
+AliSim can also simulate the 20-state [3Di and TEA structural alphabets](Substitution-Models#structural-alphabet-models-3di-and-tea). The data type is detected from the model name, e.g.:
+
+    iqtree3 --alisim alignment_3di -m "FOLDSEEK+G" -t tree.nwk
+    iqtree3 --alisim alignment_tea -m "TEA+G" -t tree.nwk
+
 ### Codon models
 
 AliSim offers several [codon models](Substitution-Models#codon-substitution-rates). For example:
@@ -641,7 +648,7 @@ All the options available in AliSim are shown below:
 |--------------|------------------------------------------------------------------------------|
 |`--alisim <OUTPUT_ALIGNMENT>`| Activate AliSim and specify the output alignment filename. |
 | `-t <TREE_FILE>`   | Set the input tree file name. |
-| `--seqtype <SEQUENCE_TYPE>`  | Specify the sequence type (BIN, DNA, AA, CODON, MORPH{`NUMBER_STATES`}, where `NUMBER_STATES` is the number of states for morphological model). <br>*By default, Alisim automatically detects the sequence type from the model name*. |
+| `--seqtype <SEQUENCE_TYPE>`  | Specify the sequence type (BIN, DNA, AA, CODON, MORPH{`NUMBER_STATES`}, 3DI, TEA, where `NUMBER_STATES` is the number of states for morphological model). <br>*By default, Alisim automatically detects the sequence type from the model name*. |
 | `-m <MODEL>`   | Specify the model name. See [Substitution Models](Substitution-Models) and [Complex Models](Complex-Models) for the list of supported models.|
 | `-mdef <MODEL_FILE>`  | Name of a NEXUS model file to [define new models](Complex-models#nexus-model-file), which can be used with `-m` option. |
 | `--fundi <TAXON_1>,...,<TAXON_N>,<RHO>`   | Specify the FunDi model ([Gaston et al. 2011]). The last number `RHO` in this list is the proportion of sites, that will be randomly permuted in the sequences of the given taxa. The same permutation is applied to the sequences. |

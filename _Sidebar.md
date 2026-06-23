@@ -36,6 +36,7 @@ Quick Navigation
 
 - [DNA models](Substitution-Models#dna-models)
 - [Protein models](Substitution-Models#protein-models)
+- [3Di and TEA models](Substitution-Models#structural-alphabet-models-3di-and-tea)
 - [Codon models](Substitution-Models#codon-models)
 - [Binary, morphological models](Substitution-Models#binary-and-morphological-models)
 - [Ascertainment bias correction](Substitution-Models#ascertainment-bias-correction)
