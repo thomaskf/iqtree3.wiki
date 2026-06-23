@@ -126,6 +126,12 @@ AliSim can also simulate the 20-state [3Di and TEA structural alphabets](Substit
     iqtree3 --alisim alignment_3di -m "FOLDSEEK+G" -t tree.nwk
     iqtree3 --alisim alignment_tea -m "TEA+G" -t tree.nwk
 
+Unlike amino-acid data, structural-alphabet states are strongly dependent on their neighbouring sites, and the site-independent substitution model above does not reproduce this. To generate realistic 3Di or TEA data, root the simulation at a real sequence rather than a randomly generated one: reconstruct the root of an empirical alignment by ancestral state reconstruction (`-asr`) and feed it to AliSim via [`--root-seq`](#mimicking-a-real-alignment). For example, after reconstructing the root sequence `root` of `empirical.3di.fasta` on `tree.nwk`:
+
+    iqtree3 --alisim alignment_3di -m "FOLDSEEK+G" -t tree.nwk --root-seq empirical.3di.fasta,root
+
+The empirical root carries the site dependence of real structural data, which the simulation then propagates along the tree.
+
 ### Codon models
 
 AliSim offers several [codon models](Substitution-Models#codon-substitution-rates). For example:
