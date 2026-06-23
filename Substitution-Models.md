@@ -287,7 +287,7 @@ A *structural alphabet* encodes the 3D structure of a protein as a sequence of d
 * **3Di** — Foldseek's structural alphabet (van Kempen et al., 2024), the characters produced by `foldseek structureto3didescriptor` and used for fast structure search.
 * **TEA** — a language-model structural alphabet (Pantolini et al., "Rewriting protein alphabets with language models").
 
-Both reuse the 20 amino-acid letters, so a 3Di or TEA alignment looks like a protein alignment. IQ-TREE tells them apart automatically (see [content classification](#content-classification) below); you can also set the type explicitly with `-st 3DI` or `-st TEA`.
+Both reuse the 20 amino-acid letters, so a 3Di or TEA alignment looks like a protein alignment. Set the type explicitly with `-st 3DI` or `-st TEA`, or let IQ-TREE infer it from the model name (e.g. `-m FOLDSEEK`, `-m TEA`).
 
 ### 3Di models
 
@@ -320,16 +320,6 @@ ModelFinder also works: `-st 3DI -m MFP` (or just `-m MFP` after auto-detection)
 ### Rate heterogeneity and frequencies
 
 The 3Di and TEA models reuse the empirical-protein machinery, so the usual options apply: append a [rate model](#rate-heterogeneity-across-sites) such as `+G`, `+R4` or `+I`, and override the model frequencies with `+F`, `+FO` or `+FQ` exactly as for [amino-acid frequencies](#amino-acid-frequencies). The 20 states are listed in amino-acid order `ARNDCQEGHILKMFPSTWYV` (the same order used for protein models above), so a `+F{...}` vector follows that order.
-
-### Content classification
-
-When neither `-st` nor a structural model name is given, IQ-TREE classifies a protein-like alignment as **protein**, **3Di** or **TEA** from its content (dipeptide composition) and proceeds with the matching data type. Thus a bare
-
-    iqtree3 -s aln.fasta
-
-picks the right alphabet on its own. To only run the classifier — print the detected data type (`AA`, `3DI` or `TEA`) and exit without inference — use `--classify-protein`:
-
-    iqtree3 -s aln.fasta --classify-protein
 
 3Di and TEA alignments can also be simulated with [AliSim](AliSim) by supplying the corresponding model, e.g. `--alisim out -m FOLDSEEK+G` or `-m TEA+G`.
 
