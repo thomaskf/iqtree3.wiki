@@ -132,6 +132,8 @@ Unlike amino-acid data, structural-alphabet states are strongly dependent on the
 
 The empirical root carries the site dependence of real structural data, which the simulation then propagates along the tree.
 
+**Note on data-type detection.** The automatic protein/3Di/TEA classifier (used when `-st` is not given) relies on this adjacent-site dependence. Because substitutions simulated under the (site-independent) 3Di/TEA models gradually erode that dependence, the classifier is **less reliable on simulated 3Di/TEA alignments than on real ones**. When analysing simulated 3Di or TEA data, specify the data type explicitly with `-st 3DI` or `-st TEA` rather than relying on auto-detection.
+
 ### Codon models
 
 AliSim offers several [codon models](Substitution-Models#codon-substitution-rates). For example:
