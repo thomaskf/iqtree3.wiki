@@ -452,7 +452,7 @@ The probability of staying in the same tree starts at 0.9999, i.e. roughly one s
 | `-wmp` | `.mprob` | marginal probability of each tree at each site | **HMM** |
 | `-wspr` | `.siteprob` | probability of each tree at each site | **MAST** |
 
-These are not the same quantity. `-wmp` is the HMM marginal posterior from the forward–backward algorithm, so a site's probability is informed by its neighbours. `-wspr` applies the tree weights to each site's likelihood **independently per site**, ignoring the HMM even in an HMM run. Use `.hmm` or `.mprob` to locate blocks and breakpoints, not `.siteprob`; comparing the two shows what the HMM contributes.
+`-wmp` is the HMM marginal posterior from the forward–backward algorithm, so a site's probability is informed by its neighbours. `-wspr` applies the tree weights to each site's likelihood **independently per site**, ignoring the HMM even in an HMM run. Use `.hmm` or `.mprob` to locate blocks and breakpoints, not `.siteprob`; comparing the two shows what the HMM contributes.
 
 **Output**
 
