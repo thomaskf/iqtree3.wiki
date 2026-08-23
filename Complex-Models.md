@@ -422,7 +422,7 @@ To turn the HMM on, add `-hmmster` to a MAST analysis:
 
     iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
 
-**Both `+T` and an HMM option are required.** Without `+T` you get an ordinary single-tree analysis; without `-hmmster` you get plain MAST with no HMM. Neither omission produces a warning, so check both first if a run appears to have ignored the HMM.
+**Both `+T` and an HMM option are required.** Without `+T` you get an ordinary single-tree analysis; without `-hmmster` you get plain MAST with no HMM.
 
 Note that HMM-MAST does **not search for topologies** — it weights and assigns the trees you supply. Sliding-window ML trees, trees from a recombination-detection program, or competing biological hypotheses are all reasonable sources; if the true topology for some region is absent from your file, the model cannot find it.
 
