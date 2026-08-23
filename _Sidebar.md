@@ -47,6 +47,7 @@ Quick Navigation
 - [Partition models](Complex-Models#partition-models)
 - [Mixture models](Complex-Models#mixture-models)
 - [Multitree models](Complex-Models#multitree-models)
+- [HMM-MAST model](Complex-Models#hmm-mast-model)
 
 [**Polymorphism-aware Models**](Polymorphism-Aware-Models)
 

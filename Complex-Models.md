@@ -409,6 +409,88 @@ In the above command, all trees share the same GTR model, DNA frequencies and ga
 
 Please note that, in any MAST model with more than one substitution model (i.e. models 1 - 5 in the previous table), the weights can only be interpreted as the linked weight of the model and the tree. So the weights are not unique to the tree. In other words, IQ-TREE will report the weights pertaining only to the trees for the model 6 in the previous table. 
 
+
+### HMM-MAST model
+
+The MAST model above treats sites as **independent**: knowing which tree site *i* follows tells you nothing about site *i+1*. When the signal is contiguous along the alignment — recombination breakpoints, introgressed regions, horizontally transferred segments — that assumption discards most of the information.
+
+**HMM-MAST** replaces the independent site weights with a **hidden Markov model running along the alignment**. Each site has a hidden state (the tree it follows) and there is a transition probability between neighbouring sites. Because staying in the same state is much more likely than switching, the model recovers **contiguous blocks** of sites belonging to each tree and estimates where the switches occur. In addition to the usual MAST fit you obtain a site-by-site assignment of sites to trees, and the breakpoints between blocks.
+
+> **Availability.** HMM-MAST is available from version **3.1.0.HMM**, built from the `hmm` branch. It is not part of a mainline 3.1.x release; if `-hmmster` is not recognised, you are running a binary without it.
+
+To turn the HMM on, add `-hmmster` to a MAST analysis:
+
+    iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
+
+**Both `+T` and an HMM option are required.** Without `+T` you get an ordinary single-tree analysis; without `-hmmster` you get plain MAST with no HMM. Neither omission produces a warning, so check both first if a run appears to have ignored the HMM.
+
+Note that HMM-MAST does **not search for topologies** — it weights and assigns the trees you supply. Sliding-window ML trees, trees from a recombination-detection program, or competing biological hypotheses are all reasonable sources; if the true topology for some region is absent from your file, the model cannot find it.
+
+**Choosing the HMM variant**
+
+| Option | Transition structure | Free parameters |
+| ------ | -------------------- | --------------- |
+| `-hmmster` | one probability of remaining in the same tree, shared across all trees | 1 |
+| `-hmmster{sm}` | identical to `-hmmster` | 1 |
+| `-hmmster{gm}` | a separate probability for every ordered pair of trees | (k − 1) × k |
+
+where *k* is the number of trees. **Start with `-hmmster`**: one parameter is well determined by almost any alignment, and it is the right choice unless you specifically expect structure in *which* tree follows which. `{gm}` costs (k−1)k parameters — 20 at k = 5, 90 at k = 10 — which requires a great deal of data.
+
+**Tuning the block structure**
+
+The probability of staying in the same tree starts at 0.9999, i.e. roughly one switch every 10,000 sites, and is then optimised. The option `-hmm_min_stran <p>` sets a lower bound on it, and is the main control over block granularity: raise it to force longer, smoother blocks, lower it to allow more breakpoints. If the result fragments into implausibly short segments, adjust this first.
+
+**Extra per-site output**
+
+| Option | File | Quantity | Model |
+| ------ | ---- | -------- | ----- |
+| `-wmp` | `.mprob` | marginal probability of each tree at each site | **HMM** |
+| `-wspr` | `.siteprob` | probability of each tree at each site | **MAST** |
+
+These are not the same quantity. `-wmp` is the HMM marginal posterior from the forward–backward algorithm, so a site's probability is informed by its neighbours. `-wspr` applies the tree weights to each site's likelihood **independently per site**, ignoring the HMM even in an HMM run. Use `.hmm` or `.mprob` to locate blocks and breakpoints, not `.siteprob`; comparing the two shows what the HMM contributes.
+
+**Output**
+
+The main result is `myrun.hmm`, which reports the estimated transition matrix and the assignment of sites to trees along the alignment. For example, with 8 taxa, 1,800 sites and three candidate trees:
+
+    Estimated HMM transition matrix :
+    0.99736	0.00132	0.00132
+    0.00132	0.99736	0.00132
+    0.00132	0.00132	0.99736
+
+    Estimated HMM probabilities :
+    1.00000	0.00000	0.00000
+
+    BEST HMM SCORE FOUND :-8857.43157
+
+    The assignment of categories along sites according to the path with maximum probability.
+    Sites	Category
+    [1,402]	1
+    [403,693]	2
+    [694,1119]	3
+    [1120,1502]	1
+    [1503,1800]	2
+    Number of sites for each category: 785 589 426
+    Ratio of sites for each category: 0.43611 0.32722 0.23667
+
+    The path with maximum log likelihood: -8865.29667
+
+Each `[start,end]` interval gives a block of sites and the tree (category) it is assigned to, numbered in the order the trees appear in the Newick file. Here the third tree occupies a single block of 426 sites, and the first tree appears twice. The `.iqtree` file additionally reports the HMM log-likelihood, the tree weights and the estimated transition probability under an `=== HMM-MAST Model ===` heading.
+
+**Partitioned data**
+
+HMM-MAST supports partitioned alignments with **unlinked branch lengths only**:
+
+    iqtree3 -s data.fst -Q partitions.nex -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
+
+| Option | Result |
+| ------ | ------ |
+| `-Q` / `--edge unlink` | supported |
+| `-p` / `--edge scale` | not supported yet |
+| `-q` / `--edge equal` | not supported yet |
+
+The HMM runs **within each partition separately** and writes one result file per partition (`myrun.p1.hmm`, `myrun.p2.hmm`, …), followed by a combined summary of the proportion of sites per tree across all partitions.
+
 [Brown et al. (2013)]: https://doi.org/10.1098/rspb.2013.1755
 [Lartillot and Philippe, 2004]: https://doi.org/10.1093/molbev/msh112
 [Le et al., 2008a]: https://doi.org/10.1093/bioinformatics/btn445
