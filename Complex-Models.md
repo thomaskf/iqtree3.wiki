@@ -430,11 +430,16 @@ Note that HMM-MAST does **not search for topologies** — it weights and assigns
 
 | Option | Transition structure | Free parameters |
 | ------ | -------------------- | --------------- |
-| `-hmmster` | one probability of remaining in the same tree, shared across all trees | 1 |
-| `-hmmster{sm}` | identical to `-hmmster` | 1 |
-| `-hmmster{gm}` | a separate probability for every ordered pair of trees | (k − 1) × k |
+| `-hmmster` | the same transition probability to every other tree (= `{sm}`) | 1 |
+| `-hmmster{sm}` | **s**imple **m**odel: identical to `-hmmster` | 1 |
+| `-hmmster{gm}` | **g**eneral **m**atrix: a different transition probability for every pair of trees | (k − 1) × k |
 
-where *k* is the number of trees. **Start with `-hmmster`**: one parameter is well determined by almost any alignment, and it is the right choice unless you specifically expect structure in *which* tree follows which. `{gm}` costs (k−1)k parameters — 20 at k = 5, 90 at k = 10 — which requires a great deal of data.
+where *k* is the number of trees. The two differ in what happens when the chain leaves a tree:
+
+- **`{sm}`**, the default, assumes **one** transition probability. A site stays in the same tree with probability *p*, and when it does switch it is **equally likely to move to any of the other trees** — that is, P(*i* → *j*) = (1 − *p*)/(k − 1) for every *j* ≠ *i*. There is a single free parameter no matter how many trees there are.
+- **`{gm}`** gives **every pair of trees its own transition probability**, so the model can express that tree 1 is usually followed by tree 2 rather than by tree 3. This costs (k − 1)k parameters — 20 at k = 5, 90 at k = 10.
+
+**Start with `-hmmster`**: its single parameter is well determined by almost any alignment. Choose `{gm}` only if you specifically expect structure in *which* tree follows which, and have enough data to estimate a full transition matrix.
 
 **Tuning the block structure**
 
