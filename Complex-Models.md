@@ -416,7 +416,7 @@ The MAST model above treats sites as **independent**: knowing which tree site *i
 
 **HMM-MAST** replaces the independent site weights with a **hidden Markov model running along the alignment**. Each site has a hidden state (the tree it follows) and there is a transition probability between neighbouring sites. Because staying in the same state is much more likely than switching, the model recovers **contiguous blocks** of sites belonging to each tree and estimates where the switches occur. In addition to the usual MAST fit you obtain a site-by-site assignment of sites to trees, and the breakpoints between blocks.
 
-> **Availability.** HMM-MAST is available from version **3.1.0.HMM**, built from the `hmm` branch. It is not part of a mainline 3.1.x release; if `-hmmster` is not recognised, you are running a binary without it.
+> **Availability.** HMM-MAST is available from version **3.1.0.HMM** — see the [release page](https://github.com/thomaskf/iqtree3/releases/tag/v3.1.0.hmm).
 
 To turn the HMM on, add `-hmmster` to a MAST analysis:
 
