@@ -420,7 +420,7 @@ The MAST model above treats sites as **independent**: knowing which tree site *i
 
 To turn the HMM on, add `-hmmster` to a MAST analysis:
 
-    iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
+    iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster
 
 **Both `+T` and an HMM option are required.** Without `+T` you get an ordinary single-tree analysis; without `-hmmster` you get plain MAST with no HMM.
 
@@ -449,7 +449,7 @@ The probability of staying in the same tree starts at 0.9999, i.e. roughly one s
 
 The option `-hmm_min_len <L>` (from version 3.1.4.2.HMM) requires every block to be at least *L* sites long. After the chain switches to a tree, it stays on that tree for *L* sites, and only then can it switch again:
 
-    iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster -hmm_min_len 100 --prefix myrun
+    iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster -hmm_min_len 100
 
 - The first block and the last block can be shorter than *L*, as the alignment may start or end in the middle of a block.
 - The default is `-hmm_min_len 1`, which is the standard HMM.
@@ -469,7 +469,7 @@ The option `-hmm_min_len <L>` (from version 3.1.4.2.HMM) requires every block to
 
 **Output**
 
-The main result is `myrun.hmm`, which reports the estimated transition matrix and the assignment of sites to trees along the alignment. For example, with 8 taxa, 1,800 sites and three candidate trees:
+The main result is `data.fst.hmm`, which reports the estimated transition matrix and the assignment of sites to trees along the alignment. For example, with 8 taxa, 1,800 sites and three candidate trees:
 
     Estimated HMM transition matrix :
     0.99736	0.00132	0.00132
@@ -499,7 +499,7 @@ Each `[start,end]` interval gives a block of sites and the tree (category) it is
 
 HMM-MAST supports partitioned alignments with all three branch-length options (`-p` and `-q` from version 3.1.4.2.HMM):
 
-    iqtree3 -s data.fst -p partitions.nex -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
+    iqtree3 -s data.fst -p partitions.nex -m "GTR+G+T" -te trees.nwk -hmmster
 
 | Option | Branch lengths of each tree |
 | ------ | --------------------------- |
@@ -507,7 +507,7 @@ HMM-MAST supports partitioned alignments with all three branch-length options (`
 | `-q` / `--edge equal` | shared by all partitions |
 | `-p` / `--edge scale` | shared by all partitions, with one rate per partition (the same rate for all trees in that partition) |
 
-The HMM runs **within each partition separately**, so the chain does not link sites across a partition boundary. Each partition has its own transition probabilities and tree probabilities. One result file is written per partition (`myrun.<partition name>.hmm`), followed by a combined summary of the proportion of sites per tree across all partitions.
+The HMM runs **within each partition separately**, so the chain does not link sites across a partition boundary. Each partition has its own transition probabilities and tree probabilities. One result file is written per partition (`partitions.nex.<partition name>.hmm`), followed by a combined summary of the proportion of sites per tree across all partitions.
 
 Plain MAST (without `-hmmster`) also accepts `-Q`, `-q` and `-p` from version 3.1.4.2.HMM, and lists the tree weights of each partition in the `.iqtree` file.
 
