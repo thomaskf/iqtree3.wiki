@@ -416,7 +416,7 @@ The MAST model above treats sites as **independent**: knowing which tree site *i
 
 **HMM-MAST** replaces the independent site weights with a **hidden Markov model running along the alignment**. Each site has a hidden state (the tree it follows) and there is a transition probability between neighbouring sites. Because staying in the same state is much more likely than switching, the model recovers **contiguous blocks** of sites belonging to each tree and estimates where the switches occur. In addition to the usual MAST fit you obtain a site-by-site assignment of sites to trees, and the breakpoints between blocks.
 
-> **Availability.** HMM-MAST is available from version **3.1.0.HMM** — see the [release page](https://github.com/thomaskf/iqtree3/releases/tag/v3.1.0.hmm).
+> **Availability.** HMM-MAST is available from version **3.1.0.HMM**. The latest version is **3.1.4.2.HMM** ([release page](https://github.com/thomaskf/iqtree3/releases/tag/v.3.1.4.2.HMM)), which adds the minimum run length (`-hmm_min_len`), HMM-MAST and MAST with `-p` and `-q` partitions, and a fix for a hang when a tree starts with zero weight.
 
 To turn the HMM on, add `-hmmster` to a MAST analysis:
 
@@ -444,6 +444,19 @@ where *k* is the number of trees. The two differ in what happens when the chain 
 **Tuning the block structure**
 
 The probability of staying in the same tree starts at 0.9999, i.e. roughly one switch every 10,000 sites, and is then optimised. The option `-hmm_min_stran <p>` sets a lower bound on it, and is the main control over block granularity: raise it to force longer, smoother blocks, lower it to allow more breakpoints. If the result fragments into implausibly short segments, adjust this first.
+
+**Minimum run length**
+
+The option `-hmm_min_len <L>` (from version 3.1.4.2.HMM) requires every block to be at least *L* sites long. After the chain switches to a tree, it stays on that tree for *L* sites, and only then can it switch again:
+
+    iqtree3 -s data.fst -m "GTR+G+T" -te trees.nwk -hmmster -hmm_min_len 100 --prefix myrun
+
+- The first block and the last block can be shorter than *L*, as the alignment may start or end in the middle of a block.
+- The default is `-hmm_min_len 1`, which is the standard HMM.
+- *L* is fixed by the user, not estimated, so it adds no free parameter. The *L* forced sites after a switch pay no transition probability, so fits with different *L* are not nested. Compare them by AIC or BIC, not by a likelihood ratio test.
+- The computing time does not depend on *L*.
+- It works with `{sm}` and `{gm}`, with `+T` and `+TR`, and with partitioned data (see below), where the minimum run length applies within each partition.
+- The value of *L* is reported in the `.hmm` and `.iqtree` files.
 
 **Extra per-site output**
 
@@ -484,17 +497,21 @@ Each `[start,end]` interval gives a block of sites and the tree (category) it is
 
 **Partitioned data**
 
-HMM-MAST supports partitioned alignments with **unlinked branch lengths only**:
+HMM-MAST supports partitioned alignments with all three branch-length options (`-p` and `-q` from version 3.1.4.2.HMM):
 
-    iqtree3 -s data.fst -Q partitions.nex -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
+    iqtree3 -s data.fst -p partitions.nex -m "GTR+G+T" -te trees.nwk -hmmster --prefix myrun
 
-| Option | Result |
-| ------ | ------ |
-| `-Q` / `--edge unlink` | supported |
-| `-p` / `--edge scale` | not supported yet |
-| `-q` / `--edge equal` | not supported yet |
+| Option | Branch lengths of each tree |
+| ------ | --------------------------- |
+| `-Q` / `--edge unlink` | separate for every partition |
+| `-q` / `--edge equal` | shared by all partitions |
+| `-p` / `--edge scale` | shared by all partitions, with one rate per partition (the same rate for all trees in that partition) |
 
-The HMM runs **within each partition separately** and writes one result file per partition (`myrun.p1.hmm`, `myrun.p2.hmm`, …), followed by a combined summary of the proportion of sites per tree across all partitions.
+The HMM runs **within each partition separately**, so the chain does not link sites across a partition boundary. Each partition has its own transition probabilities and tree probabilities. One result file is written per partition (`myrun.<partition name>.hmm`), followed by a combined summary of the proportion of sites per tree across all partitions.
+
+Plain MAST (without `-hmmster`) also accepts `-Q`, `-q` and `-p` from version 3.1.4.2.HMM, and lists the tree weights of each partition in the `.iqtree` file.
+
+With `-q` and `-p`, the following are not supported: `-blfix`, `--link-alpha`, `--link-model`, codon models, `--runs` and resuming from a checkpoint. Standard bootstrap (`-b`) is not supported with any partition option.
 
 [Brown et al. (2013)]: https://doi.org/10.1098/rspb.2013.1755
 [Lartillot and Philippe, 2004]: https://doi.org/10.1093/molbev/msh112
